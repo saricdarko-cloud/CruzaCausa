@@ -2248,7 +2248,7 @@ window.__cruzaMF = MF;
 // ============================================================
 const DISTRITOS = ['miraflores', 'barranco', 'gamarra', 'rimac']; // r57 tiendas: + El Rímac (04-zzd-rimac-pixel.js) // r45: + Gamarra / La Victoria (04-zzc-gamarra-pixel.js)
 const DIST = {
-  KEY: 'cruza_distritos', SEED: 'cruza_r42_semilla', SEED45: 'cruza_r45_semilla', UNLOCK_AT: 100, param: null,
+  KEY: 'cruza_distritos', SEED: 'cruza_r42_semilla', SEED45: 'cruza_r45_semilla', SEED57: 'cruza_r57_semilla', UNLOCK_AT: 100, param: null, // r57 web
   NAME: { miraflores: 'MIRAFLORES', barranco: 'BARRANCO', gamarra: 'GAMARRA', rimac: 'EL RÍMAC' },
   HOY: { miraflores: 'Malecón, ciclovías y gatos', barranco: 'Puente, murales y tranvía', gamarra: 'Fardos, combis y Matute', rimac: 'Puente de Piedra, balcones y criollada' },
   HIST: { centro: 'C', miraflores: 'M', barranco: 'B', gamarra: 'G', rimac: 'R' },
@@ -2267,11 +2267,15 @@ function distSave(list) {
 // primera vez que carga r45 se le suma 'gamarra' (semilla 'cruza_r45_semilla'). Un equipo NUEVO recibe la semilla r42 de
 // siempre (Miraflores + Barranco) y Gamarra se gana con la regla normal (cuadra 100 después de Barranco).
 function distSeed() {
-  const r42 = mfLS.get(DIST.SEED) === '1', r45 = mfLS.get(DIST.SEED45) === '1';
-  if (r42 && r45) return;
+  const r42 = mfLS.get(DIST.SEED) === '1', r45 = mfLS.get(DIST.SEED45) === '1', r57 = mfLS.get(DIST.SEED57) === '1';
+  if (r42 && r45 && r57) return;
   if (!r42) { mfLS.set(DIST.SEED, '1'); distSave(distUnlocked().concat(['miraflores', 'barranco'])); }
   if (!r45) { mfLS.set(DIST.SEED45, '1'); if (r42 && distUnlocked().includes('barranco')) distSave(distUnlocked().concat(['gamarra'])); } // r45: equipos que ya tenían Barranco (Darko) reciben Gamarra una vez; jugadores nuevos: regla normal
+  if (!r57) { mfLS.set(DIST.SEED57, '1'); distSave(distUnlocked().concat(['rimac'])); } // r57 web: El Rímac abierto (nuevos y quienes ya jugaban)
 }
+distSeed(); // r57 web: migrar al cargar, no solo al empezar una partida
+MF.unl = distUnlocked(); MF.unlocked = MF.unl.includes('miraflores');
+
 // parámetros de prueba de la URL (se leen una vez al cargar)
 (() => {
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
