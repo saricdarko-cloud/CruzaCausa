@@ -479,6 +479,7 @@ const SFX_DATA = {"amb_river":"data:audio/wav;base64,UklGRsy6BgBXQVZFZm10IBAAAAA
 (() => {
 'use strict';
 // Atajos para grabar videos: ?reset=1 reinicia el progreso; ?lucas=N fija el saldo.
+// La primera vez y después de cada reinicio se desbloquean todos los distritos y se dan 2000 lucas para grabar videos.
 try {
   const q = new URLSearchParams(location.search);
   let handled = false;
@@ -492,6 +493,15 @@ try {
     q.delete('reset');
     handled = true;
   }
+  try {
+    if (localStorage.getItem('cruza_semilla_videos_v1') === null) {
+      localStorage.setItem('cruza_distritos', 'centro,miraflores,barranco,gamarra,rimac,callao');
+      localStorage.setItem('cruza_miraflores', '1');
+      localStorage.setItem('cruza_lucas_total', '2000');
+      localStorage.setItem('cruza_lucas_ganadas', '0');
+      localStorage.setItem('cruza_semilla_videos_v1', '1');
+    }
+  } catch (e) { /* sin almacenamiento */ }
   if (q.has('lucas')) {
     const n = Math.min(999999, Math.max(0, Math.floor(Number(q.get('lucas')))));
     if (Number.isFinite(n)) {
