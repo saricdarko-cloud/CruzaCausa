@@ -478,6 +478,38 @@ const SFX_DATA = {"amb_river":"data:audio/wav;base64,UklGRsy6BgBXQVZFZm10IBAAAAA
 <script>
 (() => {
 'use strict';
+// Atajos para grabar videos: ?reset=1 reinicia el progreso; ?lucas=N fija el saldo.
+try {
+  const q = new URLSearchParams(location.search);
+  let handled = false;
+  if (q.get('reset') === '1' || (q.has('reset') && q.get('reset') !== '0')) {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k !== null && k.startsWith('cruza')) keys.push(k);
+    }
+    for (const k of keys) localStorage.removeItem(k);
+    q.delete('reset');
+    handled = true;
+  }
+  if (q.has('lucas')) {
+    const n = Math.min(999999, Math.max(0, Math.floor(Number(q.get('lucas')))));
+    if (Number.isFinite(n)) {
+      localStorage.setItem('cruza_lucas_total', String(n));
+      if (localStorage.getItem('cruza_lucas_ganadas') === null) {
+        localStorage.setItem('cruza_lucas_ganadas', '0');
+      }
+      q.delete('lucas');
+      handled = true;
+    }
+  }
+  if (handled) {
+    try {
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash);
+    } catch (e) { /* sin historial */ }
+  }
+} catch (e) { /* sin almacenamiento */ }
+
 // ---- 01-config.js ----
 // ============================================================
 // 01-config.js — constantes, utilidades y textos peruanos
@@ -2268,14 +2300,7 @@ function distSave(list) {
 // r45 (Darko, 28/10 14:30): Gamarra llega YA desbloqueado a quien ya jugaba (equipo con la semilla r42, como Darko): la
 // primera vez que carga r45 se le suma 'gamarra' (semilla 'cruza_r45_semilla'). Un equipo NUEVO recibe la semilla r42 de
 // siempre (Miraflores + Barranco) y Gamarra se gana con la regla normal (cuadra 100 después de Barranco).
-function distSeed() {
-  const r42 = mfLS.get(DIST.SEED) === '1', r45 = mfLS.get(DIST.SEED45) === '1', r57 = mfLS.get(DIST.SEED57) === '1', r58 = mfLS.get(DIST.SEED58) === '1';
-  if (r42 && r45 && r57 && r58) return;
-  if (!r42) { mfLS.set(DIST.SEED, '1'); distSave(distUnlocked().concat(['miraflores', 'barranco'])); }
-  if (!r45) { mfLS.set(DIST.SEED45, '1'); if (r42 && distUnlocked().includes('barranco')) distSave(distUnlocked().concat(['gamarra'])); } // r45: equipos que ya tenían Barranco (Darko) reciben Gamarra una vez; jugadores nuevos: regla normal
-  if (!r57) { mfLS.set(DIST.SEED57, '1'); distSave(distUnlocked().concat(['rimac'])); } // r57 web: El Rímac abierto (nuevos y quienes ya jugaban)
-  if (!r58) { mfLS.set(DIST.SEED58, '1'); distSave(distUnlocked().concat(['callao'])); } // r58 web: Callao y La Punta abierto para probar
-}
+function distSeed() {}
 distSeed(); // r57 web: migrar al cargar, no solo al empezar una partida
 MF.unl = distUnlocked(); MF.unlocked = MF.unl.includes('miraflores');
 
